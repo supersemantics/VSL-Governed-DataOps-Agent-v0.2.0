@@ -111,7 +111,7 @@ def build_services(environ: Mapping[str, str] | None = None, settings: Settings 
 
     # --- governance + approval + recovery (each step may disable recovery, with a reason)
     try:
-        recorder = GovernanceRecorder(open_ledger(env.get("GOVERNANCE_LEDGER_PATH") or None))
+        recorder = GovernanceRecorder(open_ledger(env.get("GOVERNANCE_LEDGER_PATH") or None, env=env))
         signer = ApprovalSigner.from_environ(env)
         risk_policy = RiskPolicy(enabled=settings.recovery_auto_authorize_low_risk)
         approvals = ApprovalService(SqliteApprovalStore(env.get("APPROVAL_STORE_PATH") or None), signer, authenticator, recorder,

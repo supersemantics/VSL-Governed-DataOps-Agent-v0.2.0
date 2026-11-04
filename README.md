@@ -10,6 +10,36 @@ audit ledger.
 > is a development-only static-token scheme. This is a reference implementation, **not production-ready**; the verification status
 > of each claim is in [docs/release-readiness.md](docs/release-readiness.md).
 
+## Version 0.2.0
+
+**Version 0.2.0** of the VSL-Governed AI DataOps Agent. It is based on the original agent,
+[rahesh-supersemantics/VSL-Governed-AI-DataOps-Agent](https://github.com/rahesh-supersemantics/VSL-Governed-AI-DataOps-Agent),
+at commit [`3d073e9`](https://github.com/rahesh-supersemantics/VSL-Governed-AI-DataOps-Agent/commit/3d073e9)
+("docs: upgrade README with VSL governance architecture"). That commit is 0.1.0 here.
+
+0.2.0 aligns the agent's governance records with **vsl-core 0.2.0** and changes nothing about what the agent may do. The gates,
+the allow-list, approvals, risk policy, target guard and recovery actions are unchanged. What changed:
+
+| Area | Original agent (0.1.0) | This version (0.2.0) | Where |
+|---|---|---|---|
+| Gate records | Each gate's check was written as a plain `MONITOR` entry, and a gate that passed left no record of its own | Every gate check (both invariants and the PreNode) is written with vsl-core's standard gate-decision record (`VerbaLedger.write_gate_decision`). Each record carries `primitive_name`, `allowed` and `rules_version`; the PreNode's record also carries its Gamma fields. Each record links by `caused_by` to the one before, so the chain shows that every gate ran **before** the authorisation and the action (F1) | `app/governance/workflow.py`, `app/governance/ledger.py` |
+| Denial chains | Allow-list violation: `MONITOR -> VERIFICATION -> TERMINAL`; refusal while suspended: one `MONITOR` | Every denial starts with its gate's record (drift) and records the block: `PRE_NODE -> VERIFICATION`, then `TERMINAL` for an invariant violation. vsl-core's `audit()` checks hold for every path | `app/governance/workflow.py` |
+| PreNode Gamma | Binary 2.0 / 0.0 encoding, explained in the docs | Same encoding, now also marked on the record as `gamma_basis: "binary_preconditions"`, so no reader mistakes it for a measured Gamma | `app/governance/policy.py` |
+| Ledger store | Local hash-chained JSONL file only | `LEDGER_BACKEND`: `jsonl` (default, unchanged) or `immudb`, which keeps the same JSONL file and also replicates each entry to immudb with verified writes (vsl-core's `ImmuDBLedgerStore`). The Explorer and audit CLI read the local file in both cases | `app/governance/ledger.py`, `.env.example` |
+| vsl-core version | Resolved from Core `main` with no lower bound | The app refuses to start on a vsl-core older than 0.2.0 (no `write_gate_decision`), and CI checks the same. Core still cannot be pinned next to the adapter (pip rejects a second direct URL), so the floor is enforced in code | `app/governance/ledger.py`, `.github/workflows/ci.yml` |
+| Ledger Explorer | `rule_id` came from an invariant name only | `rule_id` also shows the gate's name on gate-decision records | `app/governance/ledger_view.py` |
+| Housekeeping | — | Removed a stray empty test file and a committed local diagnostics note; fixed the clone URL below | — |
+
+The full list, including the test changes, is in [CHANGELOG.md](CHANGELOG.md). The ledger shapes are documented in
+[docs/vsl-governance.md](docs/vsl-governance.md#gate-decision-records).
+
+**Verification.** On Windows with Python 3.12 and vsl-core `cb2f2d0`: 2268 passed, 45 skipped, 1 failed. The one failure,
+`test_the_eleven_simulation_tools_are_unchanged`, also fails on the original commit, because its data file
+`tests/data/sim_mcp_catalogue.json` is not in the repository. The original commit gave 2261 passed, 45 skipped and the same failure.
+
+**Upgrading a 0.1.0 ledger.** Entries written by 0.1.0 stay valid and the hash chain is unaffected. New decisions add the
+gate-decision records described above, so a ledger written by both versions mixes the two shapes.
+
 **Problem.** When an AI agent can investigate failures and start recovery, the hard part is not diagnosis. It is bounding what
 the agent may do, proving who authorised it, preventing duplicate execution, and keeping an audit trail that distinguishes
 "proposed", "approved", "attempted" and "verified".
@@ -222,8 +252,9 @@ It is wired around the protected action. Only constructs that exist in the code 
 | Invariant | `no_execution_while_suspended` | Nothing runs while automation is suspended; suspension is read from the ledger, never from the caller | `policy.py`, `workflow.py` | At resume | Rejects while a terminal state is open | `tests/test_governance_acceptance.py` (T-05 group), `docs/governance-catalogue.md` |
 | PreNode | `verified_report_and_approval` | Report is `issue_identified`; root cause supported by known evidence; evidence policy holds; approval valid for exactly this action | `policy.py` (`failed_preconditions`, `evidence_failures`) | At proposal and again before execution | Denies (`denied_human_review`) if any precondition fails | `test_t18_the_governed_action_service_denies_without_a_valid_approval`, `tests/test_governance_evidence.py` |
 | TerminalState | `automation_suspended` | Entered when an invariant is violated; only a named human can clear it | `policy.py`, `ledger.py` | On violation | While open, further actions are `refused_suspended` | `docs/vsl-governance.md`; clearing is **not** exposed over HTTP |
-| Gamma encoding | `PASS_GAMMA`/`FAIL_GAMMA` | The PreNode monitor is Python that encodes "all preconditions hold" as gamma 2.0 and failure as 0.0 | `policy.py` | With the PreNode | Binary, **not** a calibrated confidence | `docs/vsl-governance.md` |
-| Ledger | VerbaLedger (`GovernanceRecorder`, `open_ledger`) | Hash-chained JSONL record of decisions and outcomes | `app/governance/ledger.py`, `ledger_view.py` | At each decision | Failed verification denies execution | `test_t07_failed_ledger_verification_denies_execution` |
+| Gamma encoding | `PASS_GAMMA`/`FAIL_GAMMA` | The PreNode monitor is Python that encodes "all preconditions hold" as gamma 2.0 and failure as 0.0, marked `gamma_basis: "binary_preconditions"` on its record | `policy.py` | With the PreNode | Binary, **not** a calibrated confidence | `docs/vsl-governance.md` |
+| Gate-decision record | `VerbaLedger.write_gate_decision` (`GovernanceRecorder.gate_decision`) | One standard record per gate check: gate name, allowed, rules version, and for the PreNode its Gamma; linked in gate order | `app/governance/workflow.py`, `ledger.py` | Every gate, before the authorisation | Records only; the gate itself decides | `tests/test_governance_workflow.py` |
+| Ledger | VerbaLedger (`GovernanceRecorder`, `open_ledger`) | Hash-chained JSONL record of decisions and outcomes; optional immudb replication (`LEDGER_BACKEND=immudb`) | `app/governance/ledger.py`, `ledger_view.py` | At each decision | Failed verification denies execution | `test_t07_failed_ledger_verification_denies_execution`, `tests/test_governance_ledger_backend.py` |
 
 Not claimed: assurance beyond the adapter's lowest level (the gates run before the action but do not modify any model's energy
 function); VSL does not itself provide idempotency, risk classification, approval or target checks. Those are controls built beside it.
@@ -344,8 +375,8 @@ GitHub commits). For the SQL Server simulator: SQL Server (Express is fine) and 
 ([docs/windows-setup.md](docs/windows-setup.md)). The automated tests need neither SQL Server nor an OpenAI key.
 
 ```powershell
-git clone https://github.com/rahesh-supersemantics/AI-DataOps-Agent.git
-cd AI-DataOps-Agent
+git clone https://github.com/supersemantics/VSL-Governed-DataOps-Agent-v0.2.0.git
+cd VSL-Governed-DataOps-Agent-v0.2.0
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -397,6 +428,7 @@ Source: `app/config.py`, `app/services/container.py`, `app/recovery/auth.py`, `a
 | `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`, `DB_LOGIN_TIMEOUT_SECONDS` | Connection options | `true`, `false`, `5` | Optional | Trust-certificate `true` only for local development |
 | `RECOVERY_TARGET_ALLOWLIST` | SQL databases recovery may write to | empty | Optional | Entries must also end `_test`; empty means no SQL target |
 | `RECOVERY_AUTO_AUTHORIZE_LOW_RISK` | Opt-in policy authorisation of one low-risk retry | `false` | Optional | Never covers HIGH or UNKNOWN |
+| `LEDGER_BACKEND` | Where governance records are kept: `jsonl`, or `immudb` (the same file plus verified replication) | `jsonl` | Optional | `immudb` needs `pip install "immudb-py>=1.5,<2"` and `IMMUDB_USERNAME`/`IMMUDB_PASSWORD`; optional `IMMUDB_HOST`, `IMMUDB_PORT`, `IMMUDB_DATABASE`, `IMMUDB_NAMESPACE` |
 | `APPROVAL_AUTH_MODE` | `disabled` or `dev_static` | `disabled` | Optional | `disabled`: nobody can approve |
 | `APPROVAL_DEV_CREDENTIALS` | JSON list of subject, `token_sha256`, roles | unset | With `dev_static` | Digests only; generated by `dev_stack` |
 | `APPROVAL_SIGNING_KEY` | Seals approvals | unset | For approvals | Secret; unset means approvals unavailable |
@@ -499,8 +531,7 @@ tamper-evident, not immutable or externally anchored; no claim of regulatory com
 
 ## 15. Contributing and license
 
-There is no `LICENSE` or `CONTRIBUTING` file in the repository, so **no license is granted or implied here**; add one before
-reuse or redistribution. Suggested contribution workflow: create a branch, keep changes focused, run `python -m pytest -q`, regenerate
+Licensed under the MIT License; see [LICENSE](LICENSE). There is no `CONTRIBUTING` file. Suggested contribution workflow: create a branch, keep changes focused, run `python -m pytest -q`, regenerate
 governance docs if the catalogue changes, and never weaken a safety guard, allow-list or assertion to make a test pass.
 
 ## 16. Troubleshooting and shutdown

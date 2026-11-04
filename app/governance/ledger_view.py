@@ -348,7 +348,7 @@ def summarise(rec: Record) -> dict[str, Any]:
         "entry_id": e.entry_id, "sequence": e.sequence, "line": rec.line, "timestamp": e.timestamp, "time": iso(e.timestamp),
         "entry_type": e.entry_type.value, "decision_id": e.decision_id, "caused_by": e.caused_by,
         "outcome": _str(p.get("outcome")), "incident_id": _str(_first(p.get("incident"), p.get("incident_id"))),
-        "request_id": _str(request_id), "action": _str(p.get("action")), "rule_id": _str(p.get("invariant")),
+        "request_id": _str(request_id), "action": _str(p.get("action")), "rule_id": _str(_first(p.get("invariant"), p.get("primitive_name"))),
         "result": _str(p.get("result")), "terminal_state": _str(p.get("terminal_state")),
     }
 

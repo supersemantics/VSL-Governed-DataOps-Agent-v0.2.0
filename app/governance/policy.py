@@ -47,6 +47,8 @@ ACTIONABLE_REPORT_STATUS = "issue_identified"
 # Binary encoding of "all preconditions hold" for the PreNode contract (see module docstring).
 PASS_GAMMA = 2.0
 FAIL_GAMMA = 0.0
+# Written on the PreNode's gate-decision record so a reader can tell this Gamma is not measured.
+GAMMA_BASIS = "binary_preconditions"
 
 TERMINAL_NAME = "automation_suspended"
 PRE_NODE_NAME = "verified_report_and_approval"
@@ -171,8 +173,13 @@ def failed_preconditions(candidate: GateInput) -> tuple[str, ...]:
     return tuple(failed)
 
 
-async def _preconditions_monitor(candidate: GateInput) -> GammaEstimate:
+def preconditions_estimate(candidate: GateInput) -> GammaEstimate:
+    """The PreNode monitor's reading (binary, see module docstring). Also written to the gate-decision record."""
     return GammaEstimate(gamma_hat=FAIL_GAMMA if failed_preconditions(candidate) else PASS_GAMMA)
+
+
+async def _preconditions_monitor(candidate: GateInput) -> GammaEstimate:
+    return preconditions_estimate(candidate)
 
 
 async def _not_suspended_rule(candidate: GateInput) -> bool:
