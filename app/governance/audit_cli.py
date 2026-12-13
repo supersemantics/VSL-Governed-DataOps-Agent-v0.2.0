@@ -26,15 +26,21 @@ from app.governance.ledger import DEFAULT_LEDGER_PATH
 
 
 def installed_vsl_commits() -> dict[str, str]:
-    """Best-effort git commit of each installed VSL distribution (from pip's direct_url.json)."""
+    """Best-effort identity of each installed VSL distribution: its git commit when installed from a
+    VCS URL (pip's direct_url.json), otherwise its version (a PyPI install)."""
     found: dict[str, str] = {}
     for dist_name in ("super-semantics-vsl", "vsl-langgraph"):
         try:
             dist = metadata.distribution(dist_name)
-            raw = dist.read_text("direct_url.json")
-            found[dist_name] = json.loads(raw)["vcs_info"]["commit_id"] if raw else "unknown"
-        except (metadata.PackageNotFoundError, OSError, ValueError, KeyError, TypeError):
+        except metadata.PackageNotFoundError:
             found[dist_name] = "unknown"
+            continue
+        try:
+            raw = dist.read_text("direct_url.json")
+            commit = json.loads(raw)["vcs_info"]["commit_id"] if raw else None
+        except (OSError, ValueError, KeyError, TypeError):
+            commit = None
+        found[dist_name] = commit or dist.version or "unknown"
     return found
 
 
@@ -89,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2, sort_keys=True))
         return code
     print(f"Ledger: {report['ledger']}")
-    print("VSL commits: " + ", ".join(f"{k}={v[:10]}" for k, v in report["vsl"].items()))
+    print("VSL installed: " + ", ".join(f"{k}={v[:10]}" for k, v in report["vsl"].items()))
     if "error" in report:
         print(f"ERROR: {report.get('error')}")
         print("Result: FAIL" if code == 1 else "Result: NOT AUDITED")

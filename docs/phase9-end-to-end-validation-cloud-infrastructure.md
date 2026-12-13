@@ -63,8 +63,8 @@ docker build -t ai-dataops-agent:local .
 docker build --build-arg INSTALL_MSSQL_DRIVER=true --build-arg ACCEPT_MSODBC_EULA=Y -t ai-dataops-agent:local .
 ```
 
-* Multi-stage: dependencies are installed from the **unchanged** `requirements.txt` (`pip check` runs in the build). `git` is present only
-  in the build stage (the VSL adapter installs from a pinned git commit). The runtime image has only `unixodbc`; the Microsoft ODBC driver
+* Multi-stage: dependencies are installed from the **unchanged** `requirements.txt` (`pip check` runs in the build). Every dependency,
+  VSL included, comes from PyPI, so the build stage needs no `git`. The runtime image has only `unixodbc`; the Microsoft ODBC driver
   is opt-in.
 * Runs as non-root uid 10001. `/data` is the only writable location and is a `VOLUME`. Nothing local is copied in: `.dockerignore` excludes
   `.env*`, `.git`, `.venv`, `data/`, `logs/`, databases, ledgers, tests and docs.
