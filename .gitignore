@@ -32,6 +32,7 @@ logs/*
 
 # Local VSL governance ledger (never commit ledger data)
 data/
+!tests/data/
 
 # Editors / OS
 .vscode/

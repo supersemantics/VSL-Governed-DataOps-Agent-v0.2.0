@@ -2,6 +2,19 @@
 
 All notable changes to the VSL-Governed AI DataOps Agent. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - Unreleased
+
+Fixes the one test that failed on every fresh clone and in CI. No change to the agent.
+
+- Before: `test_the_eleven_simulation_tools_are_unchanged` read `tests/data/sim_mcp_catalogue.json`, but `.gitignore`'s
+  `data/` rule, meant for the local ledger and databases, matched every folder named `data`, so the snapshot was never
+  committed. The full regression step in CI failed on both Python versions.
+- After: `data/` stays, so the ledger, operations and approvals databases are still kept out of git, and a new
+  `!tests/data/` line exempts the test fixtures. The snapshot is committed. It was regenerated from
+  [`c0799f2`](https://github.com/supersemantics/VSL-Governed-DataOps-Agent-v0.2.0/commit/c0799f2), the commit before
+  the Ecommerce work, as the test's docstring describes; `main` produces an identical catalogue (`dataops-diagnostics`,
+  11 tools).
+
 ## [0.2.0] - 2026-11-04
 
 Aligns the agent's governance records with vsl-core 0.2.0. What the agent may do is unchanged: the same gates, allow-list,
