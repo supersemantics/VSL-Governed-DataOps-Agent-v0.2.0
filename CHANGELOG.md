@@ -2,7 +2,7 @@
 
 All notable changes to the VSL-Governed AI DataOps Agent. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-17
 
 Moves the VSL packages to PyPI and to vsl-core 0.5. What the agent may do is unchanged: the same gates, allow-list,
 approvals, risk policy, target guard and recovery actions decide every outcome exactly as before.
@@ -25,7 +25,7 @@ approvals, risk policy, target guard and recovery actions decide every outcome e
   and on 0.4.0 (with 0.2.1's catalogue snapshot merged in).
 - The README's verification note now records this.
 
-## [0.2.1] - Unreleased
+## [0.2.1] - 2026-12-17
 
 Fixes the one test that failed on every fresh clone and in CI. No change to the agent.
 
