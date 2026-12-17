@@ -18,12 +18,25 @@ approvals, risk policy, target guard and recovery actions decide every outcome e
 - **The Docker build stage no longer installs `git`**, which it needed only for the git dependencies.
 - `python -m app.governance.audit_cli` prints each VSL package's version when it came from PyPI (a commit when it came
   from git). CI's Core check step is renamed to match.
-- `app.__version__` is 0.3.0. It still read 0.1.0 through 0.2.0.
+- `app.__version__` is 0.3.0. It still read 0.1.0 through 0.2.1.
 
 ### Verified
-- The full suite passes on vsl-core 0.5.0 and on 0.4.0 with vsl-langgraph 0.2.1, apart from
-  `test_simulation_catalogue_intact`. That test fails on any fresh clone because `.gitignore`'s `data/` rule also
-  excludes its fixture, `tests/data/sim_mcp_catalogue.json`.
+- Full suite with vsl-langgraph 0.2.1, FutureWarning as an error: 2269 passed, 45 skipped, 0 failed on vsl-core 0.5.0
+  and on 0.4.0 (with 0.2.1's catalogue snapshot merged in).
+- The README's verification note now records this.
+
+## [0.2.1] - Unreleased
+
+Fixes the one test that failed on every fresh clone and in CI. No change to the agent.
+
+- Before: `test_the_eleven_simulation_tools_are_unchanged` read `tests/data/sim_mcp_catalogue.json`, but `.gitignore`'s
+  `data/` rule, meant for the local ledger and databases, matched every folder named `data`, so the snapshot was never
+  committed. The full regression step in CI failed on both Python versions.
+- After: `data/` stays, so the ledger, operations and approvals databases are still kept out of git, and a new
+  `!tests/data/` line exempts the test fixtures. The snapshot is committed. It was regenerated from
+  [`c0799f2`](https://github.com/supersemantics/VSL-Governed-DataOps-Agent-v0.2.0/commit/c0799f2), the commit before
+  the Ecommerce work, as the test's docstring describes; `main` produces an identical catalogue (`dataops-diagnostics`,
+  11 tools).
 
 ## [0.2.0] - 2026-11-04
 
