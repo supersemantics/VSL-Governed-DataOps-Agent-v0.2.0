@@ -11,19 +11,20 @@ that can be audited afterwards. Nothing here reads model confidence as permissio
 
 ## Package selection and pins
 Python + LangGraph `StateGraph` means the **VSL-Langgraph** adapter only. It installs `super-semantics-vsl` (import
-name `vsl_core`) itself. Do not pin Core separately (two direct URLs can fail to resolve) and do not
-`pip install vsl-core` (an unrelated stub). The LangChain, MAF and JS adapters are not used.
+name `vsl_core`) itself. Do not `pip install vsl-core` (an unrelated stub). The LangChain, MAF and JS adapters
+are not used.
 
 ```
-vsl-langgraph @ git+https://github.com/supersemantics/VSL-Langgraph.git@72379e9300597b23a340ad9d479502d8603c28ce
+super-semantics-vsl==0.5.0
+vsl-langgraph==0.2.1
 ```
 
-**Core drift.** The adapter leaves Core unpinned, so pip resolves Core's current `main`. Pinning Core here is not
-possible: a second direct URL for `super-semantics-vsl` (in requirements or a constraints file) fails with
-`ResolutionImpossible` (checked with pip 25). Instead the app **requires Core 0.2.0 or later**: `GovernanceRecorder` refuses a
-Core without `VerbaLedger.write_gate_decision` (`GovernanceConfigError`, so no protected action can run), and CI checks
-the same. `python -m app.governance.audit_cli` prints the installed VSL commits so a different resolution is visible.
-Last verified with Core `cb2f2d0` (0.2.0 plus the fast JSONL tip read).
+**Pinned from PyPI.** Both packages come from PyPI, pinned exactly like every other dependency in `requirements.txt`.
+Until 0.3.0 the adapter came from a git commit that left Core unpinned, so pip resolved Core's current `main`. The
+app still **requires** `VerbaLedger.write_gate_decision`: `GovernanceRecorder` refuses a Core without it
+(`GovernanceConfigError`, so no protected action can run), and CI checks the same. `python -m app.governance.audit_cli`
+prints the installed VSL versions (or commits, for a git install) so a different resolution is visible.
+Last verified with Core 0.5.0 and vsl-langgraph 0.2.1, and with Core 0.4.0.
 
 Installing the adapter changed nothing already pinned (langgraph 1.2.16, pydantic, mcp, openai); `pip check` is clean.
 

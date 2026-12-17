@@ -36,6 +36,9 @@ The full list, including the test changes, is in [CHANGELOG.md](CHANGELOG.md). T
 **Verification.** On Windows with Python 3.12 and vsl-core `cb2f2d0`: 2268 passed, 45 skipped, 1 failed. The one failure,
 `test_the_eleven_simulation_tools_are_unchanged`, also fails on the original commit, because its data file
 `tests/data/sim_mcp_catalogue.json` is not in the repository. The original commit gave 2261 passed, 45 skipped and the same failure.
+0.2.1 commits that file (`.gitignore`'s `data/` rule had excluded it). From 0.3.0, vsl-core and vsl-langgraph come from PyPI
+(`super-semantics-vsl==0.5.0`, `vsl-langgraph==0.2.1`) and the full suite gives 2269 passed, 45 skipped, 0 failed; see
+[CHANGELOG.md](CHANGELOG.md).
 
 **Upgrading a 0.1.0 ledger.** Entries written by 0.1.0 stay valid and the hash chain is unaffected. New decisions add the
 gate-decision records described above, so a ledger written by both versions mixes the two shapes.

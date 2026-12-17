@@ -2,6 +2,29 @@
 
 All notable changes to the VSL-Governed AI DataOps Agent. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - Unreleased
+
+Moves the VSL packages to PyPI and to vsl-core 0.5. What the agent may do is unchanged: the same gates, allow-list,
+approvals, risk policy, target guard and recovery actions decide every outcome exactly as before.
+
+### Changed
+- **VSL packages come from PyPI, pinned.** `requirements.txt` and `requirements-reader.txt` pin
+  `super-semantics-vsl==0.5.0` and `vsl-langgraph==0.2.1`. They replace the git commits `72379e9` (vsl-langgraph 0.1.0)
+  and `d7c2e29` (vsl-core 0.2.0). Before, `requirements.txt` left vsl-core unpinned, so a fresh install resolved
+  whatever was on vsl-core's `main`, and the two requirements files could install different vsl-core versions.
+- **No declared assurance claim.** vsl-core 0.4 retired `AssuranceBasis` (F1/F2) and the LOW level it derived; passing
+  one now warns. The policy's three constructs no longer pass one, and the test that checked LOW is replaced by one
+  that fails if building the policy warns. The phase 7 docs drop the "assurance is LOW" lines.
+- **The Docker build stage no longer installs `git`**, which it needed only for the git dependencies.
+- `python -m app.governance.audit_cli` prints each VSL package's version when it came from PyPI (a commit when it came
+  from git). CI's Core check step is renamed to match.
+- `app.__version__` is 0.3.0. It still read 0.1.0 through 0.2.1.
+
+### Verified
+- Full suite with vsl-langgraph 0.2.1, FutureWarning as an error: 2269 passed, 45 skipped, 0 failed on vsl-core 0.5.0
+  and on 0.4.0 (with 0.2.1's catalogue snapshot merged in).
+- The README's verification note now records this.
+
 ## [0.2.1] - Unreleased
 
 Fixes the one test that failed on every fresh clone and in CI. No change to the agent.

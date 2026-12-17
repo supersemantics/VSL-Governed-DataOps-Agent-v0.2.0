@@ -65,7 +65,7 @@ jobs:
         run: >
           python -c "from vsl_core.conformance.suite import run_conformance_suite; from vsl_langgraph import LangGraphAdapter;
           r = run_conformance_suite(LangGraphAdapter()); print(r or 'CONFORMANT'); raise SystemExit(1 if r else 0)"
-      - name: VSL Core 0.2.0 or later (standard gate-decision record; the adapter leaves Core unpinned)
+      - name: VSL Core has the standard gate-decision record (requirements.txt pins Core from PyPI)
         run: >
           python -c "from vsl_core.ledger import ASSURANCE_RULES_VERSION, VerbaLedger;
           assert callable(getattr(VerbaLedger, 'write_gate_decision', None)); print('rules', ASSURANCE_RULES_VERSION)"

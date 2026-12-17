@@ -88,7 +88,7 @@ approvals, so a suspension cannot be "outlived" by a stale approval.
 * Suspension is checked in the graph **and again** in the runner immediately before the side effect (defence in depth; a mutation test
   showed the second check needed its own test, which was added).
 * An invariant violation (for example an action outside the policy's allowlist) opens a TERMINAL state. Approval cannot override it.
-* PreNode denial is SUFFICIENT; INSUFFICIENT is reserved for invariant violations. Assurance stays honestly LOW.
+* PreNode denial is SUFFICIENT; INSUFFICIENT is reserved for invariant violations.
 * The ledger is written and **read back** before the side effect. A write failure, a silently dropped write, a tampered or unreadable
   ledger, or a gate that raises, blocks execution and leaves the approval unspent.
 * `AutomationDeniedException` is never swallowed (AST test over `app/recovery`).
@@ -187,4 +187,4 @@ makes pip fail with `ResolutionImpossible`, because the adapter already declares
 * The SQLite approval store failed with "disk I/O error" on the Linux sandbox's mounted repository folder (file locking). Tests use temp
   directories; the default `data/` path is expected to work on Windows but was **not verified** there.
 * The signing key lives in an environment variable on the same host as the store; an attacker with both can forge approvals.
-* Assurance is LOW by design; no Specification claims a real authority.
+* No Specification claims a real authority.

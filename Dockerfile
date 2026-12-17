@@ -12,9 +12,9 @@ ARG PYTHON_VERSION=3.12
 # ---------------------------------------------------------------- build stage: resolve and install dependencies
 FROM python:${PYTHON_VERSION}-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
-# git is needed ONLY here: the VSL adapter is installed from a pinned git commit (see requirements.txt).
+# build-essential and unixodbc-dev build pyodbc. Every dependency, VSL included, comes from PyPI.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git build-essential unixodbc-dev \
+ && apt-get install -y --no-install-recommends build-essential unixodbc-dev \
  && rm -rf /var/lib/apt/lists/*
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"

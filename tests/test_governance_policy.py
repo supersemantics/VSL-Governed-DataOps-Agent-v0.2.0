@@ -1,4 +1,4 @@
-"""Phase 6 unit tests: policy declarations, assurance derivation, conformance."""
+"""Phase 6 unit tests: policy declarations, conformance."""
 
 import asyncio
 import warnings
@@ -6,7 +6,6 @@ import warnings
 import pytest
 from vsl_core.conformance.suite import run_conformance_suite
 from vsl_core.exceptions import AutomationDeniedException, InvariantViolation
-from vsl_core.metrics import AssuranceLevel
 from vsl_langgraph import LangGraphAdapter
 
 from app.governance import GovernanceConfigError, build_policy
@@ -25,12 +24,11 @@ def test_the_official_conformance_suite_passes_for_the_langgraph_adapter():
         assert run_conformance_suite(LangGraphAdapter()) == []
 
 
-def test_every_construct_derives_low_assurance_from_stated_f1_f2_facts():
-    policy = build_policy()
-    for construct in (policy.pre_node, policy.allowlist_invariant, policy.suspension_invariant):
-        assert construct.assurance_basis.f1_pre_commitment is True
-        assert construct.assurance_basis.f2_modification.value == "NONE"
-        assert construct.assurance_level is AssuranceLevel.LOW
+def test_the_policy_builds_without_a_declared_assurance_claim():
+    # vsl-core 0.4 retired AssuranceBasis: passing one warns. The policy must not pass one.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        build_policy()
 
 
 def test_the_policy_declares_a_terminal_that_needs_a_human_and_invariants_that_enter_it():
