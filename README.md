@@ -534,7 +534,7 @@ tamper-evident, not immutable or externally anchored; no claim of regulatory com
 
 ## 15. Contributing and license
 
-Licensed under the MIT License; see [LICENSE](LICENSE). There is no `CONTRIBUTING` file. Suggested contribution workflow: create a branch, keep changes focused, run `python -m pytest -q`, regenerate
+Licensed under the Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). There is no `CONTRIBUTING` file. Suggested contribution workflow: create a branch, keep changes focused, run `python -m pytest -q`, regenerate
 governance docs if the catalogue changes, and never weaken a safety guard, allow-list or assertion to make a test pass.
 
 ## 16. Troubleshooting and shutdown

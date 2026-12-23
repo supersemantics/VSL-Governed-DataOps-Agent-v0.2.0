@@ -2,6 +2,14 @@
 
 All notable changes to the VSL-Governed AI DataOps Agent. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-23
+
+**Before:** the MIT License.
+
+**After:** the Apache License 2.0, which also gives users a licence to any patents contributors hold on their work. Nothing else changes: the code behaves as in 0.3.0. `NOTICE` keeps the MIT notice for earlier contributions.
+
+Versions up to 0.3.0 stay under the MIT License.
+
 ## [0.3.0] - 2026-12-17
 
 Moves the VSL packages to PyPI and to vsl-core 0.5. What the agent may do is unchanged: the same gates, allow-list,
