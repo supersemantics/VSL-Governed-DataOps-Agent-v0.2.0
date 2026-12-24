@@ -2,7 +2,7 @@
 
 All notable changes to the VSL-Governed AI DataOps Agent. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.3.2] - not yet released
+## [0.3.2] - 2026-12-24
 
 **Before:** vsl-core 0.5.0 and vsl-langgraph 0.2.1.
 
