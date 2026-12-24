@@ -24,7 +24,7 @@ Until 0.3.0 the adapter came from a git commit that left Core unpinned, so pip r
 app still **requires** `VerbaLedger.write_gate_decision`: `GovernanceRecorder` refuses a Core without it
 (`GovernanceConfigError`, so no protected action can run), and CI checks the same. `python -m app.governance.audit_cli`
 prints the installed VSL versions (or commits, for a git install) so a different resolution is visible.
-Last verified with Core 0.5.0 and vsl-langgraph 0.2.1, and with Core 0.4.0.
+Last verified with Core 0.6.0 and vsl-langgraph 0.3.0.
 
 Installing the adapter changed nothing already pinned (langgraph 1.2.16, pydantic, mcp, openai); `pip check` is clean.
 

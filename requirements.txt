@@ -17,5 +17,5 @@ mcp==2.3.0
 langgraph==1.2.16
 # Phase 6: VSL governance, from PyPI. vsl-core is published as super-semantics-vsl (import name vsl_core);
 # not "pip install vsl-core" (an unrelated stub).
-super-semantics-vsl==0.5.0
-vsl-langgraph==0.2.1
+super-semantics-vsl==0.6.0
+vsl-langgraph==0.3.0
