@@ -142,7 +142,7 @@ Still partial or outstanding:
   and next states, lifecycle transition tests against the real store (T-19), scenarios A and D in the demo, analysis mode (offline or
   live), observed-findings and hypotheses counts, request risk, target, evidence and timestamps in the governance view and panel.
 - Generated docs are checked against the code by a test, so they cannot drift.
-- Prepared, not executed: `docs/pending-approvals.md` (SQL Server plan, live-model plan, publishing checklist).
+- Prepared, not executed: the SQL Server plan and the live-model plan.
 - **Finding:** the SQL Server integration fixture wipes and reseeds the `_test` database before every test. See that document.
 
 Not done or only partial against the latest brief: the dashboard does not show a per-PreNode result (the view reports ledger
@@ -169,7 +169,7 @@ Not run in this pass: SQL Server (including the identity script), browser, live 
 
 | Item | Status |
 |---|---|
-| Identity diagnostic (Stage A/J) | **Run, exit 2, database not reached.** Workspace is Linux with no ODBC driver and no route to the Windows-authenticated instance. Config read: `localhost\SQLEXPRESS03`, `dataops_sim`, windows auth. Needs a run on your machine (`docs/pending-approvals.md` section 0). |
+| Identity diagnostic (Stage A/J) | **Run, exit 2, database not reached.** Workspace is Linux with no ODBC driver and no route to the Windows-authenticated instance. Config read: `localhost\SQLEXPRESS03`, `dataops_sim`, windows auth. Needs a run on your machine. |
 | Evidence integrity | **Strengthened.** Digest recorded in the ledger at request time and re-verified before execution (`evidence_integrity_failed`). Timestamps remain unsigned. No migration. Tests: `tests/test_governance_integrity_and_review.py`. |
 | INV-14 | **Still partial.** Added a deterministic review screen (certain-sounding hypotheses, hedged facts, facts resting only on failed tools). It flags, never promotes or clears; callers cannot pre-clear a flag. Hypotheses cannot supply evidence to a proposal (tested). Semantic correctness of wording is not established and not claimed. |
 | Idempotency audit trail | **Strengthened.** `idempotency_claim_acquired` is recorded before the approval is spent (if it cannot be recorded the claim is released and nothing runs); the final entry records how the claim was settled; denials carry the key; reconciliation was already recorded. |
@@ -193,4 +193,4 @@ incident), `recovery_phase`, `ApprovalOut.effective_status` (additive field), `l
 Evidence-integrity checks are untouched: requests with no recorded digest still fail closed at execution.
 
 **Stubbed verification (B1).** `tests/test_stub_governance_panel.py` and `scripts/stub_governance_demo.py`; labelled stubbed, not live. A
-real browser look at the stub awaits you running the launcher (`docs/pending-approvals.md` section 4).
+real browser look at the stub awaits you running the launcher.
